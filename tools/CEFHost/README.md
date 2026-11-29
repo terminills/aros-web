@@ -19,6 +19,12 @@ Stack 1048576
 SYS:System/CEFHost ENVARC:CEF/Profiles
 ```
 
+`--platform linux` or `--platform windows` makes the engine present itself to
+web sites as that system (user agent and `navigator.platform`). Some services,
+Netflix among them, serve their player only to a platform they know. The
+installed `S:CEFHost-Run` passes `--platform linux`; remove it there to present
+as AROS. The setting applies to every application using the resident engine.
+
 The optional second argument `--allow-stop` enables diagnostic shutdown when no
 sessions remain. Normal clients cannot stop a normally launched host. CEF cannot
 be initialized again after shutdown in the current resident-engine implementation;

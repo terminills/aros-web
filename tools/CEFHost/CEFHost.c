@@ -210,7 +210,9 @@ int main(int argc, char **argv)
     struct Message *msg;
     int registered = 0, published = 0, initialized = 0, result = RETURN_FAIL;
     APTR alloc = NULL, free_fn = NULL;
-    char *args[8] = {argv[0], "--single-process", NULL};
+    char *args[10] = {argv[0], "--single-process", NULL};
+    static char platform_switch[40];
+    const char *platform = NULL;
     cef_main_args_t main_args = {2, args};
     cef_settings_t settings = {0};
     cef_char_t subprocess_path[1024];
@@ -226,6 +228,14 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--debug-native")) debug_native = 1;
         else if (!strcmp(argv[i], "--software-rendering")) software_rendering = 1;
         else if (!strcmp(argv[i], "--allow-stop")) allow_stop = 1;
+        else if (!strcmp(argv[i], "--platform")) {
+            if (platform || i + 1 >= argc ||
+                (strcmp(argv[i + 1], "linux") && strcmp(argv[i + 1], "windows"))) {
+                Printf("CEF host: --platform requires linux or windows\n");
+                return RETURN_ERROR;
+            }
+            platform = argv[++i];
+        }
         else if (!strcmp(argv[i], "--resources-dir")) {
             if (resource_supplied || i + 1 >= argc || !argv[i + 1][0]) {
                 Printf("CEF host: --resources-dir requires one directory\n");
@@ -235,7 +245,7 @@ int main(int argc, char **argv)
             resource_supplied = 1;
         }
         else if (!strcmp(argv[i], "--help") || !strcmp(argv[i], "?")) {
-            Printf("Usage: CEFHost [profile-root] [--native-children] [--debug-native] [--software-rendering] [--allow-stop] [--resources-dir directory]\n");
+            Printf("Usage: CEFHost [profile-root] [--native-children] [--debug-native] [--software-rendering] [--allow-stop] [--platform linux|windows] [--resources-dir directory]\n");
             return RETURN_OK;
         } else if (!argv[i][0] || argv[i][0] == '-' || root_supplied) {
             Printf("CEF host: invalid argument; use --help\n");
@@ -262,6 +272,12 @@ int main(int argc, char **argv)
             Printf("CEF host: browser resource path is too long\n");
             return RETURN_ERROR;
         }
+    }
+    if (platform) {
+        /* Sites that withhold features from an unknown platform get this one. */
+        strcpy(platform_switch, "--aros-spoof-platform=");
+        strcat(platform_switch, platform);
+        args[main_args.argc++] = platform_switch;
     }
     /* Let Ozone select from the native device capabilities by default. */
     if (software_rendering || !native_vulkan_available()) {
