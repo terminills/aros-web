@@ -107,6 +107,12 @@ provenance, and include a focused test or reproducible validation where useful.
 Use the companion patch repository for changes to Chromium and its separate
 upstream dependencies.
 
-Licensing follows each source file and imported project's notices. This
-repository does not apply one new license over V8, Node, libuv, Chromium or
-CEF. No proprietary browser CDM is distributed here.
+The AROS libraries, adapters, tools, tests and build scripts written for this
+repository are licensed under the AROS Public License, version 1.1; see
+[LICENSE](LICENSE). The APL is file-based: whoever distributes a changed version
+of these files makes those changes available under the same licence.
+
+Imported code keeps its own licence and notices, for example the Unicode tables
+under `devs/consoleng/unicode`. This repository does not apply one new license
+over V8, Node, libuv, Chromium or CEF. No proprietary browser CDM is distributed
+here.
