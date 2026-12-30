@@ -6,10 +6,9 @@ AROS desktop.
 
 This repository contains the AROS libraries and adapters. The Chromium engine
 port lives in [chromium-aros-patches](https://github.com/terminills/chromium-aros-patches)
-with an in-progress **Chromium 156.0.8078.96 / CEF 8078** migration on
-`chromium-156-aros-cef`. Use its `upgrade/156/snapshot` queue and this branch's
-`build/chromium.pin`; the companion repository's root queues retain Chromium
-124. Node remains **22.23.1** and its integration with the upgraded engine is
+whose `main` branch is the **Chromium 156.0.8078.96 / CEF 8078** line. Use its
+`upgrade/156/snapshot` queue and this branch's `build/chromium.pin`. The
+Chromium 124 state of both repositories is on their `chromium-124` branches. Node remains **22.23.1** and its integration with the upgraded engine is
 not yet validated.
 
 Native x86-64 and AArch64 CEF/Blink and shared V8 libraries now build with
@@ -18,8 +17,8 @@ WebAssembly in dedicated workers, and return from full CEF shutdown in the
 recorded passing runs. Intermittent ARM shutdown stalls remain recorded.
 Native x86 HTTP page/fetch/worker loading and external HTTPS also pass.
 Browser/profile isolation, graphics acceleration and Widevine
-runtime validation remain in progress. This branch is not a finished browser
-release. See [current validation and limits](docs/status.md).
+runtime validation remain in progress. x86-64 release candidates built from
+this branch are published as pre-releases of the companion repository. See [current validation and limits](docs/status.md).
 
 For the standalone V8 archive, copy `build/v8-native156.args.gn` to the owned
 Chromium checkout's `out/aros-v8-library156/args.gn` and set its toolchain and SDK

@@ -2,7 +2,7 @@
 
 ## Chromium 156 branch
 
-`chromium-156-aros-cef` targets Chromium **156.0.8078.96 / CEF 8078**.
+`main` (named `chromium-156-aros-cef` until 30 December 2026) targets Chromium **156.0.8078.96 / CEF 8078**.
 Use `build/chromium.pin` and the companion repository's `upgrade/156/snapshot`
 queue. The October 21 material below records the older 124 baseline.
 
@@ -34,8 +34,8 @@ CPU and two active ARM CPUs. Timing and allocation layout contribute to the
 measured differences; no bare-metal performance claim follows from them.
 
 Evidence and exact inputs are published in the companion repository:
-[section-name packaging and memory](https://github.com/terminills/chromium-aros-patches/blob/chromium-156-aros-cef/upgrade/156/evidence/cef-section-name-compaction.md)
-and [runtime evidence directory](https://github.com/terminills/chromium-aros-patches/tree/chromium-156-aros-cef/upgrade/156/evidence).
+[section-name packaging and memory](https://github.com/terminills/chromium-aros-patches/blob/main/upgrade/156/evidence/cef-section-name-compaction.md)
+and [runtime evidence directory](https://github.com/terminills/chromium-aros-patches/tree/main/upgrade/156/evidence).
 The relevant implementation is `aros-web` 97ecd87; companion evidence through
 66e12c8 includes the ARM18 and x86-74 JS/Wasm runs.
 
@@ -47,7 +47,7 @@ a separate run77 also resolves and loads `https://example.com/` with HTTP 200,
 without a certificate-bypass flag, then returns from full CEF shutdown. Its
 screenshot shows missing non-Latin font glyphs. Arbitrary-site compatibility
 and ARM networking remain separate checks. The retained network evidence is
-[documented here](https://github.com/terminills/chromium-aros-patches/blob/chromium-156-aros-cef/upgrade/156/evidence/cef-network-validation.md).
+[documented here](https://github.com/terminills/chromium-aros-patches/blob/main/upgrade/156/evidence/cef-network-validation.md).
 
 The native x86 request-context probe also passes same-origin cookie separation
 between two in-memory contexts and continued access to B after releasing A
