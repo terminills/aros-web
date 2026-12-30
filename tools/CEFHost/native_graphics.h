@@ -4,6 +4,9 @@
 #include <stdlib.h>
 #define VK_NO_PROTOTYPES
 #include <vulkan/vulkan_core.h>
+#include <vulkan/vulkan_aros.h>
+#include <intuition/intuition.h>
+#include <proto/intuition.h>
 extern VKAPI_ATTR PFN_vkVoidFunction VKAPI_CALL ArosVulkanGetInstanceProcAddr(
     VkInstance instance, const char *name) __asm__("vkGetInstanceProcAddr");
 
@@ -36,6 +39,27 @@ static int native_vulkan_available(void)
     PFN_vkDestroyInstance destroy = (PFN_vkDestroyInstance)proc(instance, "vkDestroyInstance");
     PFN_vkEnumeratePhysicalDevices enumerate = (PFN_vkEnumeratePhysicalDevices)proc(instance, "vkEnumeratePhysicalDevices");
     PFN_vkGetPhysicalDeviceProperties properties = (PFN_vkGetPhysicalDeviceProperties)proc(instance, "vkGetPhysicalDeviceProperties");
+    /* An instance made for drawing has the devices of the drivers of its
+     * surfaces, and none before the first one: bind the driver of the default
+     * public screen's display with a surface on a one-pixel window. */
+    {
+        PFN_vkCreateAROSSurfaceAROS surface_fn =
+            (PFN_vkCreateAROSSurfaceAROS)proc(instance, "vkCreateAROSSurfaceAROS");
+        PFN_vkDestroySurfaceKHR surface_end =
+            (PFN_vkDestroySurfaceKHR)proc(instance, "vkDestroySurfaceKHR");
+        struct Window *probe = (surface_fn && surface_end) ?
+            OpenWindowTags(NULL, WA_Left, 0, WA_Top, 0, WA_Width, 1, WA_Height, 1,
+                WA_Borderless, TRUE, WA_Activate, FALSE, TAG_DONE) : NULL;
+        if (probe) {
+            VkAROSSurfaceCreateInfoAROS surface_info = {0};
+            VkSurfaceKHR surface = VK_NULL_HANDLE;
+            surface_info.sType = VK_STRUCTURE_TYPE_AROS_SURFACE_CREATE_INFO_AROS;
+            surface_info.window = probe;
+            if (surface_fn(instance, &surface_info, NULL, &surface) == VK_SUCCESS)
+                surface_end(instance, surface, NULL);
+            CloseWindow(probe);
+        }
+    }
     uint32_t count = 0;
     int available = 0;
     if (destroy && enumerate && properties &&
