@@ -204,6 +204,24 @@ static LONG wake_owner(void)
     return ui_runner->post_task(ui_runner, &dispatch_task);
 }
 
+#define CEF_SESSION_PROFILE_ROOT "T:CEF/Profiles"
+
+/* The root exists (it is made when it does not) and files can be written in
+ * it; root_ascii is its resolved name. */
+static int usable_profile_root(const char *input)
+{
+    char probe[sizeof(root_ascii) + 24];
+    BPTR file;
+    if (!prepare_profile_root(input)) return 0;
+    strcpy(probe, root_ascii);
+    if (!AddPart(probe, "write-check.tmp", sizeof(probe))) return 0;
+    file = Open(probe, MODE_NEWFILE);
+    if (!file) return 0;
+    Close(file);
+    DeleteFile(probe);
+    return 1;
+}
+
 int main(int argc, char **argv)
 {
     struct MsgPort *port = NULL;
@@ -292,10 +310,21 @@ int main(int argc, char **argv)
         /* Retain INFO/error diagnostics on AROS DEBUG: for native test runs. */
         args[main_args.argc++] = "--enable-logging=system";
     }
-    if (!to_utf16(root, sizeof(root) / sizeof(*root), profile_root) ||
-        !prepare_profile_root(profile_root) ||
-        !to_utf16(root, sizeof(root) / sizeof(*root), root_ascii)) {
-        Printf("CEF host: cannot prepare profile directory (DOS error %ld)\n", IoErr());
+    if (!usable_profile_root(profile_root)) {
+        /* A read-only or missing settings volume (a Live CD, a write-protected
+         * disk) must not keep the browser from starting: this session's
+         * profiles go to T: and are gone with it. */
+        LONG error = IoErr();
+        KPrintF("[CEF-HOST] profile root %s is not usable (DOS error %ld); using %s for this session\n",
+            profile_root, error, CEF_SESSION_PROFILE_ROOT);
+        profile_root = CEF_SESSION_PROFILE_ROOT;
+        if (!usable_profile_root(profile_root)) {
+            Printf("CEF host: cannot prepare a profile directory (DOS error %ld)\n", IoErr());
+            return RETURN_ERROR;
+        }
+    }
+    if (!to_utf16(root, sizeof(root) / sizeof(*root), root_ascii)) {
+        Printf("CEF host: profile path is too long\n");
         return RETURN_ERROR;
     }
     if (debug_native)
