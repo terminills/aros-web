@@ -16,6 +16,17 @@ its native PROJECT icon uses `C:IconX`. The containing drawer also needs its
 own DRAWER icon. The native executable has a TOOL icon when exposed directly.
 Both the script and icon specify a 1 MiB stack.
 
+The script takes an optional profile as a keyword and the rest of the line as
+the address, so an address may contain `=`, `?`, `&`, commas and spaces:
+
+```
+Execute SYS:Applications/Internet/Chromium/Chromium https://example.com/watch?v=1&t=30s
+Execute SYS:Applications/Internet/Chromium/Chromium PROFILE personal https://example.com/
+```
+
+`tests/launcher-args` is the template on its own with the expected output;
+`tests/check-launcher-args.sh` keeps the two in step.
+
 Generate the three native icon files using the matching AROS build's host
 converter:
 

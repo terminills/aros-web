@@ -1,0 +1,14 @@
+.KEY PROFILE/K,URL/F
+.BRA {
+.KET }
+; Argument template of StartChromium, on its own. Run on AROS:
+;     Execute launcher-args https://example.com/a?v=1&b=2
+;     Execute launcher-args PROFILE Work https://example.com/a=b,c d
+; Each must print the address unchanged, "=" "?" "&" "," and spaces included:
+;     URL=[https://example.com/a?v=1&b=2] PROFILE=[]
+;     URL=[https://example.com/a=b,c d] PROFILE=[Work]
+; With the old template (URL,PROFILE) the first form ended in "wrong number of
+; arguments" and an address with one "=" was cut there, its tail taken as the
+; profile. check-launcher-args.sh keeps this file's first line and
+; StartChromium's the same.
+Echo "URL=[{URL}] PROFILE=[{PROFILE}]"
